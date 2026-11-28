@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시큐어코딩 약점 찾기 퀴즈</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f2f5f7;--fg:#14202b;--mut:#5d6b78;--card:#fff;--bd:#d3dbe2;--acc:#1f6f8b;--acct:#fff;--ok:#17703f;--okb:#e0f3e8;--bad:#b3261e;--badb:#fbe4e2;--hl:#ffe8a3;--code:#e8edf1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171e;--fg:#e4ebf0;--mut:#93a3b1;--card:#17222b;--bd:#2c3b47;--acc:#5ab4d0;--acct:#0b1217;--ok:#5fd08e;--okb:#14352399;--bad:#ff8a80;--badb:#3d1b1a99;--hl:#5a4a12;--code:#0c1318;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171e;--fg:#e4ebf0;--mut:#93a3b1;--card:#17222b;--bd:#2c3b47;--acc:#5ab4d0;--acct:#0b1217;--ok:#5fd08e;--okb:#14352399;--bad:#ff8a80;--badb:#3d1b1a99;--hl:#5a4a12;--code:#0c1318;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:1.15rem;margin:0 0 10px}
+h3{font-size:1rem;margin:18px 0 8px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;color:var(--fg)}
+.btn{background:var(--acc);color:var(--acct);border:0;border-radius:8px;padding:10px 18px;font-weight:700}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;border:1px solid var(--bd);border-radius:8px;padding:10px 18px}
+.big{flex:1;min-width:120px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px;font-size:1.3rem;font-weight:700}
+.big small{display:block;font-size:.8rem;font-weight:400;color:var(--mut)}
+.big:hover,.ch:hover{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar{height:6px;background:var(--bd);border-radius:3px;margin:8px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem}
+.code{background:var(--code);border:1px solid var(--bd);border-radius:8px;padding:6px 0;font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto}
+.ln{display:flex;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:0 12px 0 0;min-width:max-content}
+.ln span{width:34px;text-align:right;padding-right:12px;color:var(--mut);flex:none}
+.ln code{white-space:pre;font:inherit}
+.ln:hover{background:var(--hl)}
+.ln.sel{background:var(--hl);border-left-color:var(--acc)}
+.ln.right{border-left-color:var(--ok);background:var(--okb)}
+.ln.wrong{border-left-color:var(--bad);background:var(--badb)}
+.chs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:560px){.chs{grid-template-columns:1fr}}
+.ch{text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;font-size:.93rem}
+.ch.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:700}
+.ch.right{border-color:var(--ok);background:var(--okb)}
+.ch.wrong{border-color:var(--bad);background:var(--badb)}
+textarea{width:100%;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:10px;resize:vertical}
+textarea.t{font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;background:var(--card)}
+.res li{margin:4px 0}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+.fb{border-radius:8px;padding:12px 14px;margin-top:14px;background:var(--code)}
+.fb pre{margin:6px 0 0;white-space:pre-wrap;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace}
+.score{font-size:2.4rem;font-weight:700;letter-spacing:-.03em;margin:0}
+.hint{color:var(--mut);font-size:.9rem;margin:0 0 8px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const W={
+1:["SQL 삽입",0,"PreparedStatement 등 매개변수 바인딩 사용"],
+2:["크로스사이트 스크립트(XSS)",0,"출력값을 HTML 이스케이프·인코딩"],
+3:["운영체제 명령어 삽입",0,"셸 호출 금지, 인자 분리와 허용 목록 검증"],
+4:["경로 조작 및 자원 삽입",0,"파일명 정규화 후 허용 디렉터리 안인지 검증"],
+5:["위험한 형식 파일 업로드",0,"확장자·MIME 허용 목록과 저장 파일명 재생성"],
+6:["XML 외부 개체 참조(XXE)",0,"DTD·외부 엔티티 처리 비활성화"],
+7:["하드코드된 중요정보",1,"비밀값을 환경변수·보안 저장소로 분리"],
+8:["취약한 암호화 알고리즘 사용",1,"SHA-256 이상 해시(솔트)·AES 등 안전한 알고리즘 사용"],
+9:["크로스사이트 요청 위조(CSRF)",1,"요청마다 CSRF 토큰 발급·검증"],
+10:["부적절한 인가",1,"서버 측에서 세션 기반 권한 검증"],
+11:["오류 메시지를 통한 정보 노출",3,"상세 오류는 로그로, 사용자에게는 일반 메시지"],
+12:["Null Pointer 역참조",4,"객체 사용 전 null 검사"],
+13:["경쟁조건·동기화 오류",2,"락·원자 연산으로 공유 자원 보호"],
+14:["신뢰되지 않는 URL로 자동접속",0,"이동 가능한 URL을 허용 목록으로 제한"]};
+const T=["입력데이터 검증 및 표현","보안기능","시간 및 상태","에러처리","코드오류","캡슐화","API 오용"];
+const Q=(w,c,b,ok,no,fix)=>({w,l:c.split("\n"),b,ok,no,fix});
+const POOL=[
+Q(1,`String id = request.getParameter("id");
+String sql = "SELECT * FROM users WHERE id='" + id + "'";
+Statement st = conn.createStatement();
+ResultSet rs = st.executeQuery(sql);`,1,/WHERE\s+\w+\s*=\s*\?/i,/\+/,'String sql = "SELECT * FROM users WHERE id = ?"; // pstmt.setString(1, id)'),
+Q(1,`name = request.args.get("name")
+cur = db.cursor()
+cur.execute(f"SELECT * FROM member WHERE name = '{name}'")`,2,/(%s|\?)[^,]*,\s*[\(\[]/,/f["']|\+/,'cur.execute("SELECT * FROM member WHERE name = %s", (name,))'),
+Q(1,`$id = $_GET["id"];
+$q = "SELECT * FROM board WHERE no=" . $id;
+$r = mysqli_query($conn, $q);`,1,/\?|prepare|bind|intval|\(int\)/i,/\.\s*\$id/,'$q = "SELECT * FROM board WHERE no=" . intval($id);'),
+Q(2,`<form action="search.jsp">
+<input name="q">
+</form>
+<p>검색어: <%= request.getParameter("q") %></p>`,3,/c:out|escapeHtml|encodeForHTML|escapeXml|htmlspecialchars|replace/i,/<%=\s*request/,'<p>검색어: <c:out value="${param.q}"/></p>'),
+Q(2,`const msg = new URLSearchParams(location.search).get("msg");
+const box = document.getElementById("notice");
+box.innerHTML = msg;`,2,/textContent|innerText|DOMPurify|escape/i,/innerHTML\s*=\s*msg/,'box.textContent = msg;'),
+Q(2,`$name = $_GET["name"];
+echo "<h1>안녕하세요 " . $name . "</h1>";`,1,/htmlspecialchars|htmlentities|strip_tags/i,null,'echo "<h1>안녕하세요 " . htmlspecialchars($name, ENT_QUOTES) . "</h1>";'),
+Q(3,`String host = request.getParameter("host");
+Runtime rt = Runtime.getRuntime();
+Process p = rt.exec("ping -c 1 " + host);`,2,/ProcessBuilder|new\s+String\s*\[\]/,/"\s*\+/,'Process p = new ProcessBuilder("ping", "-c", "1", host).start(); // host는 형식 검증 후 사용'),
+Q(3,`fname = input("파일명: ")
+os.system("cat " + fname)`,1,/subprocess\.\w+\(\s*\[|open\(/,/os\.system|shell\s*=\s*True|\+/,'subprocess.run(["cat", fname], shell=False)'),
+Q(4,`String f = request.getParameter("file");
+File file = new File("/data/upload/" + f);
+return Files.readAllBytes(file.toPath());`,1,/getName\(|normalize\(|getCanonical|replaceAll|matches\(/,null,'File file = new File("/data/upload/", new File(f).getName());'),
+Q(4,`@app.route("/download")
+def download():
+    name = request.args["name"]
+    return send_file("files/" + name)`,3,/secure_filename|basename|send_from_directory|realpath|normpath/,/send_file\(\s*["']files\/["']\s*\+/,'return send_from_directory("files", secure_filename(name))'),
+Q(5,`$name = $_FILES["f"]["name"];
+move_uploaded_file($_FILES["f"]["tmp_name"], "uploads/" . $name);`,1,/in_array|preg_match|pathinfo|jpg|png/i,null,'if (in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ["jpg","png","gif"])) move_uploaded_file($_FILES["f"]["tmp_name"], "uploads/" . uniqid() . ".jpg");'),
+Q(5,`MultipartFile file = req.getFile("upload");
+String fn = file.getOriginalFilename();
+file.transferTo(new File(dir, fn));`,2,/endsWith|\.(jpg|png|gif)|allow|white|contains|matches|UUID/i,null,'if (fn.toLowerCase().matches(".*\\.(jpg|png|gif)$")) file.transferTo(new File(dir, UUID.randomUUID() + ".jpg"));'),
+Q(6,`DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+DocumentBuilder b = f.newDocumentBuilder();
+Document d = b.parse(request.getInputStream());`,0,/disallow-doctype-decl|setFeature|XMLConstants|setExpandEntityReferences\s*\(\s*false/,null,'f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);'),
+Q(6,`from lxml import etree
+parser = etree.XMLParser(resolve_entities=True)
+tree = etree.parse(upload, parser)`,1,/resolve_entities\s*=\s*False/,null,'parser = etree.XMLParser(resolve_entities=False, no_network=True)'),
+Q(7,`String url = "jdbc:mysql://db:3306/shop";
+Connection c = DriverManager.getConnection(url, "root", "admin1234");`,1,/getenv|getProperty|config|vault|props/i,/admin1234/,'Connection c = DriverManager.getConnection(url, System.getenv("DB_USER"), System.getenv("DB_PASS"));'),
+Q(7,`import requests
+API_KEY = "sk_live_9f8a7b6c5d"
+r = requests.get(URL, headers={"Authorization": API_KEY})`,1,/environ|getenv|config|dotenv/i,/sk_live/,'API_KEY = os.environ["API_KEY"]'),
+Q(8,`String pw = request.getParameter("pw");
+MessageDigest md = MessageDigest.getInstance("MD5");
+byte[] h = md.digest(pw.getBytes());`,1,/SHA-?256|SHA-?512|bcrypt|PBKDF2|argon|scrypt/i,/MD5|SHA-?1\b/i,'MessageDigest md = MessageDigest.getInstance("SHA-256"); // 솔트 추가 권장'),
+Q(8,`from Crypto.Cipher import DES
+key = b"8bytekey"
+cipher = DES.new(key, DES.MODE_ECB)`,2,/AES/,/\bDES\b|ECB/,'cipher = AES.new(key, AES.MODE_GCM)'),
+Q(9,`@app.route("/transfer", methods=["POST"])
+def transfer():
+    to = request.form["to"]; amt = request.form["amt"]
+    send_money(session["uid"], to, amt)`,3,/csrf|token/i,null,'if request.form.get("csrf_token") != session["csrf_token"]: abort(403)'),
+Q(9,`<form method="POST" action="/changePw">
+  <input type="password" name="newpw">
+  <button>변경</button>
+</form>`,0,/csrf|token/i,null,'<form method="POST" action="/changePw"><input type="hidden" name="csrf_token" value="{{ token }}">'),
+Q(10,`@GetMapping("/admin/users")
+public List<User> all() {
+    return userService.findAll();
+}`,2,/admin|hasRole|PreAuthorize|role|403/i,null,'if (!session.isAdmin()) throw new AccessDeniedException("권한 없음");'),
+Q(10,`$uid = $_GET["uid"];
+$res = $db->query("SELECT * FROM orders WHERE user_id=?", $uid);`,0,/_SESSION|session/i,/_GET|_REQUEST|_POST/,'$uid = $_SESSION["uid"];'),
+Q(11,`try { process(req); }
+catch (Exception e) {
+    out.println(e.getMessage() + e.getStackTrace()[0]);
+}`,2,/오류|error|로그|log|실패/i,/getStackTrace|printStackTrace|println\(.*\be\b/,'logger.error("처리 실패", e); out.println("요청을 처리하지 못했습니다.");'),
+Q(11,`app = Flask(__name__)
+app.run(debug=True)`,1,/debug\s*=\s*False|run\(\s*\)/,null,'app.run(debug=False)'),
+Q(12,`User u = userDao.find(id);
+String n = u.getName();
+log.info(n);`,1,/!=\s*null|==\s*null|Optional|requireNonNull/,null,'String n = (u != null) ? u.getName() : "";'),
+Q(12,`const el = document.querySelector("#result");
+el.value = total;`,1,/\?\.|if\s*\(\s*el|!=\s*null|&&/,null,'if (el) el.value = total;'),
+Q(13,`if (file.exists()) {
+    Thread.sleep(10);
+    FileReader r = new FileReader(file);
+}`,0,/synchronized|Lock|Atomic|FileChannel/,null,'synchronized (lock) { if (file.exists()) { ... } }'),
+Q(13,`private int count = 0;
+public void hit() {
+    count++;
+}`,1,/synchronized|Atomic|Lock/,null,'public synchronized void hit() {'),
+Q(14,`String next = request.getParameter("next");
+response.sendRedirect(next);`,1,/startsWith\(|allow|white|equals\(|matches\(|contains\(/i,null,'if (ALLOWED.contains(next)) response.sendRedirect(next);'),
+Q(14,`@app.route("/login")
+def login():
+    return redirect(request.args.get("next"))`,2,/url_for|startswith|allowed|\bin\b|urlparse|netloc/i,null,'return redirect(next_url if next_url in ALLOWED else url_for("home"))')
+];
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+let S={};
+function start(){
+app.innerHTML=`<h1>시큐어코딩 약점 찾기</h1><p class="sub">취약한 줄을 찾고, 약점의 이름·유형·대응 방법을 고른 뒤 수정 코드를 직접 작성합니다.</p>
+<div class="card"><h2>문제 수 선택</h2><div class="row">${[10,20,30].map(n=>`<button class="big" data-n="${n}">${n}문제<small>${n==10?"가볍게 점검":n==20?"기본 학습":"전체 풀이"}</small></button>`).join("")}</div></div>
+<p class="hint">풀이 순서: 문제 줄 클릭 → 약점 이름 → 약점 유형 → 대응 설계 → 수정 코드 제출</p>`}
+function begin(n){S={qs:sh(POOL).slice(0,n),i:0,ok:0,log:[]};ask()}
+function opts(q){
+const w=q.w,ids=Object.keys(W).map(Number).filter(x=>x!=w);
+return{name:sh([w,...sh(ids).slice(0,3)]).map(i=>[i,W[i][0]]),
+type:sh([W[w][1],...sh(T.map((_,i)=>i).filter(i=>i!=W[w][1])).slice(0,3)]).map(i=>[i,T[i]]),
+def:sh([w,...sh(ids).slice(0,3)]).map(i=>[i,W[i][2]])}}
+function grp(k,title,o){return`<h3>${title}</h3><div class="chs" data-g="${k}">${o.map(([v,t])=>`<button class="ch" data-v="${v}">${esc(t)}</button>`).join("")}</div>`}
+function ask(){
+const q=S.qs[S.i],o=opts(q);S.sel={};S.ed=false;S.done=false;S.o=o;
+app.innerHTML=`<div class="meta"><span>문제 ${S.i+1} / ${S.qs.length}</span><span>정답 ${S.ok}</span></div>
+<div class="bar"><i style="width:${S.i/S.qs.length*100}%"></i></div>
+<div class="card"><h2>문제가 되는 줄을 클릭하세요</h2><div class="code">${q.l.map((t,i)=>`<button class="ln" data-i="${i}"><span>${i+1}</span><code>${esc(t)||" "}</code></button>`).join("")}</div>
+${grp("name","① 보안 약점 이름",o.name)}${grp("type","② 보안 약점 유형",o.type)}${grp("def","③ 대응 설계 항목",o.def)}
+<h3>④ 수정 코드</h3><p class="hint">선택한 줄을 고쳐 쓰세요. 줄을 먼저 클릭하면 이 칸에 채워집니다.</p>
+<textarea id="fix" rows="4" spellcheck="false" placeholder="수정한 코드를 입력"></textarea>
+<div class="row" style="margin-top:14px"><button class="btn" id="go" disabled>제출하고 채점</button></div><div id="fb"></div></div>`}
+function ready(){$("#go").disabled=S.done||!(S.sel.line!=null&&S.sel.name!=null&&S.sel.type!=null&&S.sel.def!=null&&$("#fix").value.trim())}
+function judge(){
+const q=S.qs[S.i],w=q.w,v=$("#fix").value;
+const r={line:S.sel.line==q.b,name:S.sel.name==w,type:S.sel.type==W[w][1],def:S.sel.def==w,fix:q.ok.test(v)&&!(q.no&&q.no.test(v))};
+const all=Object.values(r).every(Boolean);S.done=true;if(all)S.ok++;S.log.push({w,all,r});
+document.querySelectorAll(".ln").forEach(b=>{const i=+b.dataset.i;b.classList.remove("sel");if(i==q.b)b.classList.add("right");else if(i==S.sel.line)b.classList.add("wrong")});
+const rv={name:w,type:W[w][1],def:w};
+document.querySelectorAll(".chs").forEach(g=>g.querySelectorAll(".ch").forEach(b=>{const k=g.dataset.g;b.classList.remove("sel");if(+b.dataset.v==rv[k])b.classList.add("right");else if(+b.dataset.v==S.sel[k])b.classList.add("wrong")}));
+const m=x=>x?'<span class="ok">정답</span>':'<span class="no">오답</span>';
+$("#fix").disabled=true;$("#go").disabled=true;
+$("#fb").innerHTML=`<div class="fb"><b>${all?"모두 맞혔습니다":"다시 확인해 보세요"}</b>
+<ul class="res"><li>문제 줄 ${m(r.line)}</li><li>약점 이름 ${m(r.name)} · ${esc(W[w][0])}</li><li>약점 유형 ${m(r.type)} · ${esc(T[W[w][1]])}</li><li>대응 설계 ${m(r.def)} · ${esc(W[w][2])}</li><li>수정 코드 ${m(r.fix)}</li></ul>
+<div class="hint">예시 답안</div><pre>${esc(q.fix)}</pre></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="nx">${S.i+1<S.qs.length?"다음 문제":"결과 보기"}</button></div>`;
+$("#nx").focus()}
+function done(){
+const n=S.qs.length,p=Math.round(S.ok/n*100),bad=S.log.filter(x=>!x.all);
+const wk={};bad.forEach(x=>wk[x.w]=(wk[x.w]||0)+1);
+const top=Object.entries(wk).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,c])=>`${W[k][0]} (${c}회)`);
+app.innerHTML=`<h1>결과</h1><div class="card"><p class="score">${S.ok} / ${n}</p><p class="sub">정답률 ${p}%. 한 문제를 모두 맞혀야 정답으로 셉니다.</p>
+${top.length?`<p><b>보완할 약점</b>: ${esc(top.join(", "))}</p>`:"<p><b>틀린 문제가 없습니다.</b></p>"}
+<div class="row"><button class="btn" id="again">다시 풀기</button></div></div>
+<div class="card"><h2>작성 모드: 점검 문항 만들기</h2><p class="hint">시나리오와 과제를 한 쌍으로 하여 점검 문항 3개를 직접 작성합니다. 시나리오에는 상황과 코드·환경을, 과제에는 학습자가 수행할 일(약점 찾기, 수정 등)을 적으세요.</p>
+${[1,2,3].map(i=>`<h3>점검 문항 ${i}</h3><textarea class="t w-s" rows="3" placeholder="시나리오: 예) 게시판 검색 기능이 입력값을 그대로 화면에 출력한다."></textarea>
+<textarea class="t w-t" rows="2" style="margin-top:8px" placeholder="과제: 예) 취약한 줄을 찾고 약점 이름과 수정 코드를 제시하시오."></textarea>`).join("")}
+<div class="row" style="margin-top:14px"><button class="btn" id="mk">문항 모아 보기</button><button class="ghost" id="cp">복사</button></div>
+<textarea id="out" rows="9" style="margin-top:12px" readonly placeholder="모아 보기를 누르면 여기에 정리됩니다."></textarea></div>`}
+function collect(){
+const s=[...document.querySelectorAll(".w-s")],t=[...document.querySelectorAll(".w-t")];
+$("#out").value=s.map((e,i)=>`[점검 문항 ${i+1}]\n시나리오: ${e.value.trim()||"(미작성)"}\n과제: ${t[i].value.trim()||"(미작성)"}`).join("\n\n")}
+app.addEventListener("click",e=>{
+const b=e.target.closest("button");if(!b)return;
+if(b.dataset.n)return begin(+b.dataset.n);
+if(b.id=="again")return start();
+if(b.id=="mk")return collect();
+if(b.id=="cp"){collect();const o=$("#out");o.select();try{navigator.clipboard.writeText(o.value)}catch(x){document.execCommand("copy")}b.textContent="복사됨";setTimeout(()=>b.textContent="복사",1500);return}
+if(b.id=="go")return judge();
+if(b.id=="nx"){S.i++;return S.i<S.qs.length?ask():done()}
+if(S.done)return;
+if(b.classList.contains("ln")){document.querySelectorAll(".ln").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");S.sel.line=+b.dataset.i;if(!S.ed)$("#fix").value=S.qs[S.i].l[S.sel.line];ready()}
+if(b.classList.contains("ch")){const g=b.parentNode;g.querySelectorAll(".ch").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");S.sel[g.dataset.g]=+b.dataset.v;ready()}});
+app.addEventListener("input",e=>{if(e.target.id=="fix"){S.ed=true;ready()}});
+start();
+</script>
+</body>
+</html>
